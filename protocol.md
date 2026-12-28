@@ -1,19 +1,20 @@
 # PadLink protocol — version 1
 
-The phone is the controller. One phone app serves every emulator: the emulator tells it which
+The phone is the controller. One phone app serves every app on the head unit: the app tells it which
 skin to show (an image and the button/stick zones on it) and receives one unified input report
-back. Nothing here is NES-specific.
+back. Nothing here is emulator-specific: a NES core and a game-streaming client are the same kind of
+client — buttons, zones, reports.
 
 ## Who calls whom
 
-The IHU **drops inbound connections unit-wide**, so the direction is fixed: the **emulator is a
+The IHU **drops inbound connections unit-wide**, so the direction is fixed: the **IHU app is a
 TCP client** and the **phone runs the TCP server**. The phone opens its hotspot, the car joins it
-(Settings, once per hotspot), and the emulator finds the phone as its **default gateway** (or as
+(Settings, once per hotspot), and the app finds the phone as its **default gateway** (or as
 the address written in `data\padlink.txt`, one plain `a.b.c.d`, which wins when present).
 
-- Port: **47388** / TCP, fixed, every emulator and every phone.
-- One client at a time on the phone. When a second emulator connects, the phone drops the first.
-- The emulator retries every 3 s while it has no connection. A different emulator starting later
+- Port: **47388** / TCP, fixed, every app and every phone.
+- One client at a time on the phone. When a second app connects, the phone drops the first.
+- The app retries every 3 s while it has no connection. A different app starting later
   "just works": it connects, introduces itself, and swaps the skin.
 
 ## Framing
@@ -138,7 +139,7 @@ heals on the next one.
 ### Versioning
 
 `proto` in `HELLO`/`WELCOME` is the highest both may speak; v1 only knows `1`. A newer phone
-answers with its own `proto`; an emulator that cannot speak it sends `BYE` and keeps trying (the
+answers with its own `proto`; an app that cannot speak it sends `BYE` and keeps trying (the
 phone shows why). Additive changes (new optional fields, new zone kinds ignored by old readers) do
 not bump the version; changing any byte above does.
 
@@ -149,7 +150,7 @@ and never set pad bits. The wire meaning below is frozen for when the path turns
 
 While a physical pad (Bluetooth/USB) is connected, the phone maps it — in addition to any touch —
 into the same report, following the standard RetroArch-style mapping so a pad feels the same
-across emulators:
+across apps:
 
 | Android | bit | Android | bit |
 |---|---|---|---|
@@ -160,7 +161,7 @@ across emulators:
 | L2 / R2 | 12 / 13 | L3 / R3 | 14 / 15 |
 | left stick | axes 0,1 | right stick | axes 2,3 (or 14/15 when digital) |
 
-Pads without labels map by position; `flags` bit0 tells the emulator a pad is present so it can
+Pads without labels map by position; `flags` bit0 tells the app a pad is present so it can
 say so on screen. The phone ORs pad and touch into one bitmask.
 
 ## Security
