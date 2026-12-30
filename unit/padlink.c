@@ -307,11 +307,8 @@ static int read_whole(const char *rel, unsigned char **buf, DWORD *len, DWORD ca
   return 1;
 }
 
-static int phone_file(DWORD *ip)                              /* data\padlink.txt: a phone to dial by name */
+static int read_ip_at(const wchar_t *path, DWORD *ip)          /* a file holding one plain a.b.c.d */
 {
-  wchar_t path[340], dir[300];
-  app_dir(dir, 300);
-  wjoin(path, 340, dir, "data\\padlink.txt");
   HANDLE h = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
   if (h == INVALID_HANDLE_VALUE) return 0;
   char t[24]; DWORD got = 0;
@@ -321,6 +318,31 @@ static int phone_file(DWORD *ip)                              /* data\padlink.tx
   t[got] = 0;
   for (DWORD i = 0; i < got; i++) if (t[i] == '\r' || t[i] == '\n') { t[i] = 0; break; }
   return parse(t, ip);
+}
+
+static int phone_file(DWORD *ip)                              /* data\padlink.txt: a phone to dial by name */
+{
+  wchar_t path[340], dir[300];
+  app_dir(dir, 300);
+  wjoin(path, 340, dir, "data\\padlink.txt");
+  return read_ip_at(path, ip);
+}
+
+/* the same answer on a stick: "PadLink-server.txt" in the root of a game stick tells every PadLink
+ * app on the unit which phone to dial, for the networks where the phone is no gateway (Moon
+ * Probe's stick lane); re-read on every redial, so dropping the file works without a restart */
+static int phone_stick(DWORD *ip)
+{
+  WIN32_FIND_DATAW fd;
+  HANDLE e = FindFirstFileW(L"\\UH*", &fd);
+  if (e == INVALID_HANDLE_VALUE) return 0;
+  do {
+    wchar_t path[340];
+    wsprintfW(path, L"\\%s\\PadLink-server.txt", fd.cFileName);
+    if (read_ip_at(path, ip)) { FindClose(e); return 1; }
+  } while (FindNextFileW(e, &fd));
+  FindClose(e);
+  return 0;
 }
 
 /* ---- frames ---- */
@@ -472,7 +494,8 @@ static void try_open(void)
 {
   DWORD ip[6];
   int count = 0, why = 0;
-  if (phone_file(&ip[0])) count = 1;                           /* an address on paper beats a guess */
+  if (phone_stick(&ip[0])) count = 1;                           /* an address on the stick beats everything */
+  else if (phone_file(&ip[0])) count = 1;                       /* an address on paper beats a guess */
   else count = gateways(ip, 6);
   for (int i = 0; i < count; i++) {
     DWORD s = try_to(ip[i], &why);

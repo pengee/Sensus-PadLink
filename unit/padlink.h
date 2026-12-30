@@ -1,9 +1,11 @@
-/* padlink.h - the phone as controller, for every libretro port on the head unit.
+/* padlink.h - the phone as controller, for every app on the head unit.
  *
- * The unit drops inbound connections, so this library is a TCP client: it dials the phone
- * (the default gateway of the hotspot the car joined), introduces itself, hands over the skin
- * (a PNG plus a zone manifest the phone draws), and feeds every change of the unified input
- * report through the callback below. The wire is PadLink v1: see protocol.md next to this file.
+ * The unit drops inbound connections, so this library is a TCP client. It dials the phone,
+ * introduces itself, hands over the skin (a PNG plus a zone manifest the phone draws), and
+ * feeds every change of the unified input report through the callback below. The phone is
+ * found on the stick (`PadLink-server.txt` in a USB stick root, one plain a.b.c.d), else in
+ * the app's `data\padlink.txt`, else as the default gateway of the network the unit joined.
+ * The wire is PadLink v1: see protocol.md next to this file.
  *
  * Nothing in here knows about games: the callback has the shape of the pad entry every port
  * already has (bit = RETRO_DEVICE_ID_JOYPAD_*, as the libretro glue numbers them). */

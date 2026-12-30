@@ -44,7 +44,9 @@ int ax = padlink_axis(0);                              /* analog, for cores that
 
 The library needs nothing but the OpenIHU imports (it loads `ws2.dll`, `iphlpapi.dll`,
 `fwpuclnt.dll` while running) and a `padlink` folder next to the exe. See SensNES for the working
-integration; the `car` build ships the skin.
+integration; the `car` build ships the skin. The phone is found as the default gateway, or by name:
+`PadLink-server.txt` (one IP) in the root of any USB stick — the move when car and phone share a
+third hotspot device instead of the phone's own.
 
 ## Building the app
 

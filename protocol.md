@@ -9,8 +9,11 @@ client — buttons, zones, reports.
 
 The IHU **drops inbound connections unit-wide**, so the direction is fixed: the **IHU app is a
 TCP client** and the **phone runs the TCP server**. The phone opens its hotspot, the car joins it
-(Settings, once per hotspot), and the app finds the phone as its **default gateway** (or as
-the address written in `data\padlink.txt`, one plain `a.b.c.d`, which wins when present).
+(Settings, once per hotspot), and the app finds the phone as its **default gateway** — that trick
+only spells the phone's address when the phone runs the network. For any other network (a third
+hotspot box both joined, say) the address rides on the stick: **`PadLink-server.txt` in the root
+of any USB stick, one plain `a.b.c.d`, shared by every PadLink app** and re-read on every retry.
+The app's own `data\padlink.txt` is the same one-line override. Priority: stick, app file, gateway.
 
 - Port: **47388** / TCP, fixed, every app and every phone.
 - One client at a time on the phone. When a second app connects, the phone drops the first.
